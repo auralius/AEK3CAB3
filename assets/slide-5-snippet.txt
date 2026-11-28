@@ -1,0 +1,29 @@
+// ---- Pins ----
+const uint8_t PIN_SCK = 2;    // sensor SCK
+const uint8_t PIN_OUT = 3;    // sensor OUT (data)
+const uint8_t PIN_IN1 = 9;    // pump PWM (Timer1)
+const uint8_t PIN_IN2 = 10;   // held LOW
+
+// ---- ADC mode: pulses after the 24 data bits ----
+// 1 = 10 Hz differential, 3 = 40 Hz differential (don't use 2 or 4)
+const uint8_t EXTRA_PULSES = 3;
+
+// ---- ADC read (24 data bits + mode pulses) ----
+bool readADC(long &value) {
+  if (digitalRead(PIN_OUT) == HIGH) return false;    // not ready
+  uint32_t data = 0;
+  noInterrupts();                                    // keep SCK high time short
+  for (uint8_t i = 0; i < 24; i++) {
+    digitalWrite(PIN_SCK, HIGH); delayMicroseconds(1);
+    data = (data << 1) | digitalRead(PIN_OUT);
+    digitalWrite(PIN_SCK, LOW);  delayMicroseconds(1);
+  }
+  for (uint8_t i = 0; i < EXTRA_PULSES; i++) {       // selects next mode
+    digitalWrite(PIN_SCK, HIGH); delayMicroseconds(1);
+    digitalWrite(PIN_SCK, LOW);  delayMicroseconds(1);
+  }
+  interrupts();
+  if (data & 0x800000UL) data |= 0xFF000000UL;       // sign-extend
+  value = (long)data;
+  return true;
+}
