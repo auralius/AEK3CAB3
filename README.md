@@ -1,5 +1,9 @@
 # Sistem Kontrol Dasar (AEK3CAB3)
 
+__URL: https://auralius.github.io/AEK3CAB3/__
+
+---
+
 This project introduces undergraduate students to feedback control through affordable physical experiments and browser-based simulations. The goal is not simply to tune a PID controller, but to understand the dynamics of a physical system, translate mathematical models into executable code, and validate control strategies using experimental data.
 
 ## Physical systems
