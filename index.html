@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#112c36"><title>AEK3CAB3 · Sistem Kontrol Dasar</title><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script></head><body><header><a class="brand" href="#slide-1"><span class="mark">B</span><span>BAREFOOT <small>UNDERGRADUATE STUDENTS</small></span></a><div class="header-actions"><button id="view" aria-pressed="false">All slides</button><button id="full">Fullscreen</button></div></header><main id="deck"><section class="slide" id="slide-1" aria-labelledby="title-1"><div class="slide-inner"><div class="eyebrow">Barefoot Undergraduate Students</div><h1 id="title-1">SISTEM KONTROL<br>DASAR</h1><div class="cover"><div class="course">AEK3CAB3</div><p>Tugas Besar</p><div class="cover-line"></div><p class="muted">Thermal · Pressure · DC motor · Processor fan</p><button class="primary" data-go="2">Start presentation →</button></div></div></section><section class="slide" id="slide-2" aria-labelledby="title-2"><div class="slide-inner"><div class="eyebrow">Barefoot philosophy</div><h1 id="title-2">Our motto</h1><div class="motto"><p>If you can derive it,<br><strong>you can code it.</strong></p><p>If you can code it,<br><strong>you can test it.</strong></p></div><p class="motto-end">No black boxes. No blind use of libraries.</p><p class="motto-end"><b>Build it! Test it! Understand why it works!</b></p></div></section><section class="slide" id="slide-3" aria-labelledby="title-3"><div class="slide-inner"><div class="eyebrow">01 / Physical plants</div><h1 id="title-3">Thermal System</h1><div class="columns thermal"><div><figure class="wide"><button class="zoom" type="button" aria-label="Enlarge Heater and LM35 circuit" data-image="assets/thermal-schematic.png" data-caption="Heater circuit schematic"><img src="assets/thermal-schematic.png" alt="Heater and LM35 circuit"></button><figcaption>Heater circuit schematic</figcaption></figure><div class="mini-grid three"><figure class=""><button class="zoom" type="button" aria-label="Enlarge N-channel MOSFET reference" data-image="assets/mosfet.png" data-caption="N-channel MOSFET"><img src="assets/mosfet.png" alt="N-channel MOSFET reference"></button><figcaption>N-channel MOSFET</figcaption></figure><figure class=""><button class="zoom" type="button" aria-label="Enlarge Power resistors" data-image="assets/power-resistors.png" data-caption="Power resistor as heater"><img src="assets/power-resistors.png" alt="Power resistors"></button><figcaption>Power resistor as heater</figcaption></figure><figure class=""><button class="zoom" type="button" aria-label="Enlarge LM35 temperature sensor" data-image="assets/lm35.png" data-caption="LM35 or use thermistor in series with a 10K-resistor"><img src="assets/lm35.png" alt="LM35 temperature sensor"></button><figcaption>LM35 or use thermistor in series with a 10K-resistor</figcaption></figure></div></div><div><figure class="hero"><button class="zoom" type="button" aria-label="Enlarge Thermal system prototype" data-image="assets/thermal-prototype.png" data-caption="Thermal system prototype"><img src="assets/thermal-prototype.png" alt="Thermal system prototype"></button><figcaption>Thermal system prototype</figcaption></figure><div class="inline-detail"><figure class=""><button class="zoom" type="button" aria-label="Enlarge Opened ceramic resistor housing" data-image="assets/heater-cast.png" data-caption="Heater construction"><img src="assets/heater-cast.png" alt="Opened ceramic resistor housing"></button><figcaption>Heater construction</figcaption></figure></div></div></div><aside class="note">Safety note: use a heater rated for the intended power, temperature and insulation; do not remove protective casing unless the component is designed for that use. Keep exposed hot parts guarded.</aside></div></section><section class="slide" id="slide-4" aria-labelledby="title-4"><div class="slide-inner"><div class="eyebrow">02 / Physical plants</div><h1 id="title-4">Pressure System</h1><div class="columns pressure"><div><div class="prose"><p>Use normalized pressure, no need for calibration.</p><p>Run at full PWM, check the steady ADC readings, set it to 1, assuming the readings are not capped. Otherwise, find the largest input pwm where the resulting ADC readings are not yet capped, set it to 1.</p></div><figure class=""><button class="zoom" type="button" aria-label="Enlarge Pump, pressure vessel and constant leak diagram" data-image="assets/pressure-diagram.png" data-caption="Pump → pressure vessel → constant tiny leak"><img src="assets/pressure-diagram.png" alt="Pump, pressure vessel and constant leak diagram"></button><figcaption>Pump → pressure vessel → constant tiny leak</figcaption></figure><figure class=""><button class="zoom" type="button" aria-label="Enlarge Measured normalized pressure and pump duty response" data-image="assets/pressure-response.png" data-caption="Measured pressure and pump duty response"><img src="assets/pressure-response.png" alt="Measured normalized pressure and pump duty response"></button><figcaption>Measured pressure and pump duty response</figcaption></figure></div><div class="pressure-side"><figure class="pressure-photo"><button class="zoom" type="button" aria-label="Enlarge Pneumatic pressure prototype" data-image="assets/pressure-prototype.png" data-caption="Nano · pneumatic hose and fittings · constant tiny leak"><img src="assets/pressure-prototype.png" alt="Pneumatic pressure prototype"></button><figcaption>Nano · pneumatic hose and fittings · constant tiny leak</figcaption></figure><div class="mini-grid"><figure class=""><button class="zoom" type="button" aria-label="Enlarge TM7711 pressure sensor module" data-image="assets/tm7711.png" data-caption="TM7711, very close to HX710A (maximum rate is 40Hz)"><img src="assets/tm7711.png" alt="TM7711 pressure sensor module"></button><figcaption>TM7711, very close to HX710A (maximum rate is 40Hz)</figcaption></figure><figure class=""><button class="zoom" type="button" aria-label="Enlarge MX1919 motor driver" data-image="assets/mx1919.png" data-caption="MX1919"><img src="assets/mx1919.png" alt="MX1919 motor driver"></button><figcaption>MX1919</figcaption></figure></div><p class="small">If you can find HX711, you can increase the sensor rate to 80Hz.</p></div></div><aside class="note">Safety note: stay within the pressure ratings of the vessel, sensor and tubing; use a suitable pressure relief mechanism. Do not use ADC saturation as a physical pressure limit.</aside></div></section><section class="slide" id="slide-5" aria-labelledby="title-5"><div class="slide-inner"><div class="eyebrow">02 / Implementation</div><h1 id="title-5">Pressure System (cont’d)</h1><p class="lead">Reading the pressure sensor at 48Hz (tested only on TM7711):</p><div class="code-panel"><div class="code-toolbar"><span>C++ / Arduino</span><div><a href="assets/slide-5-snippet.txt" download>Download code</a><button class="copy" data-code="code-5">Copy code</button></div></div><pre tabindex="0"><code id="code-5">// ---- Pins ----
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#112c36"><title>AEK3CAB3 · Sistem Kontrol Dasar</title><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script><script src="tuning-model.js" defer></script><script src="tuning-ui.js" defer></script><script>window.MathJax = {options: {enableMenu: false}};</script><script src="vendor/mathjax/tex-chtml.js" defer></script></head><body><header><a class="brand" href="#slide-1"><span class="mark">B</span><span>BAREFOOT <small>UNDERGRADUATE STUDENTS</small></span></a><div class="header-actions"><button id="view" aria-pressed="false">All slides</button><button id="full">Fullscreen</button></div></header><main id="deck"><section class="slide" id="slide-1" aria-labelledby="title-1"><div class="slide-inner"><div class="eyebrow">Barefoot Undergraduate Students</div><h1 id="title-1">SISTEM KONTROL<br>DASAR</h1><div class="cover"><div class="course">AEK3CAB3</div><p>Tugas Besar</p><div class="cover-line"></div><p class="muted">Thermal · Pressure · DC motor · Processor fan</p><button class="primary" data-go="2">Start presentation →</button></div></div></section><section class="slide" id="slide-2" aria-labelledby="title-2"><div class="slide-inner"><div class="eyebrow">Barefoot philosophy</div><h1 id="title-2">Our motto</h1><div class="motto"><p>If you can derive it,<br><strong>you can code it.</strong></p><p>If you can code it,<br><strong>you can test it.</strong></p></div><p class="motto-end">No black boxes. No blind use of libraries.</p><p class="motto-end"><b>Build it! Test it! Understand why it works!</b></p></div></section><section class="slide" id="slide-3" aria-labelledby="title-3"><div class="slide-inner"><div class="eyebrow">01 / Physical plants</div><h1 id="title-3">Thermal System</h1><div class="columns thermal"><div><figure class="wide"><button class="zoom" type="button" aria-label="Enlarge Heater and LM35 circuit" data-image="assets/thermal-schematic.png" data-caption="Heater circuit schematic"><img src="assets/thermal-schematic.png" alt="Heater and LM35 circuit"></button><figcaption>Heater circuit schematic</figcaption></figure><div class="mini-grid three"><figure class=""><button class="zoom" type="button" aria-label="Enlarge N-channel MOSFET reference" data-image="assets/mosfet.png" data-caption="N-channel MOSFET"><img src="assets/mosfet.png" alt="N-channel MOSFET reference"></button><figcaption>N-channel MOSFET</figcaption></figure><figure class=""><button class="zoom" type="button" aria-label="Enlarge Power resistors" data-image="assets/power-resistors.png" data-caption="Power resistor as heater"><img src="assets/power-resistors.png" alt="Power resistors"></button><figcaption>Power resistor as heater</figcaption></figure><figure class=""><button class="zoom" type="button" aria-label="Enlarge LM35 temperature sensor" data-image="assets/lm35.png" data-caption="LM35 or use thermistor in series with a 10K-resistor"><img src="assets/lm35.png" alt="LM35 temperature sensor"></button><figcaption>LM35 or use thermistor in series with a 10K-resistor</figcaption></figure></div></div><div><figure class="hero"><button class="zoom" type="button" aria-label="Enlarge Thermal system prototype" data-image="assets/thermal-prototype.png" data-caption="Thermal system prototype"><img src="assets/thermal-prototype.png" alt="Thermal system prototype"></button><figcaption>Thermal system prototype</figcaption></figure><div class="inline-detail"><figure class=""><button class="zoom" type="button" aria-label="Enlarge Opened ceramic resistor housing" data-image="assets/heater-cast.png" data-caption="Heater construction"><img src="assets/heater-cast.png" alt="Opened ceramic resistor housing"></button><figcaption>Heater construction</figcaption></figure></div></div></div><aside class="note">Safety note: use a heater rated for the intended power, temperature and insulation; do not remove protective casing unless the component is designed for that use. Keep exposed hot parts guarded.</aside></div></section><section class="slide" id="slide-4" aria-labelledby="title-4"><div class="slide-inner"><div class="eyebrow">02 / Physical plants</div><h1 id="title-4">Pressure System</h1><div class="columns pressure"><div><div class="prose"><p>Use normalized pressure, no need for calibration.</p><p>Run at full PWM, check the steady ADC readings, set it to 1, assuming the readings are not capped. Otherwise, find the largest input pwm where the resulting ADC readings are not yet capped, set it to 1.</p></div><figure class=""><button class="zoom" type="button" aria-label="Enlarge Pump, pressure vessel and constant leak diagram" data-image="assets/pressure-diagram.png" data-caption="Pump → pressure vessel → constant tiny leak"><img src="assets/pressure-diagram.png" alt="Pump, pressure vessel and constant leak diagram"></button><figcaption>Pump → pressure vessel → constant tiny leak</figcaption></figure><figure class=""><button class="zoom" type="button" aria-label="Enlarge Measured normalized pressure and pump duty response" data-image="assets/pressure-response.png" data-caption="Measured pressure and pump duty response"><img src="assets/pressure-response.png" alt="Measured normalized pressure and pump duty response"></button><figcaption>Measured pressure and pump duty response</figcaption></figure></div><div class="pressure-side"><figure class="pressure-photo"><button class="zoom" type="button" aria-label="Enlarge Pneumatic pressure prototype" data-image="assets/pressure-prototype.png" data-caption="Nano · pneumatic hose and fittings · constant tiny leak"><img src="assets/pressure-prototype.png" alt="Pneumatic pressure prototype"></button><figcaption>Nano · pneumatic hose and fittings · constant tiny leak</figcaption></figure><div class="mini-grid"><figure class=""><button class="zoom" type="button" aria-label="Enlarge TM7711 pressure sensor module" data-image="assets/tm7711.png" data-caption="TM7711, very close to HX710A (maximum rate is 40Hz)"><img src="assets/tm7711.png" alt="TM7711 pressure sensor module"></button><figcaption>TM7711, very close to HX710A (maximum rate is 40Hz)</figcaption></figure><figure class=""><button class="zoom" type="button" aria-label="Enlarge MX1919 motor driver" data-image="assets/mx1919.png" data-caption="MX1919"><img src="assets/mx1919.png" alt="MX1919 motor driver"></button><figcaption>MX1919</figcaption></figure></div><p class="small">If you can find HX711, you can increase the sensor rate to 80Hz.</p></div></div><aside class="note">Safety note: stay within the pressure ratings of the vessel, sensor and tubing; use a suitable pressure relief mechanism. Do not use ADC saturation as a physical pressure limit.</aside></div></section><section class="slide" id="slide-5" aria-labelledby="title-5"><div class="slide-inner"><div class="eyebrow">02 / Implementation</div><h1 id="title-5">Pressure System (cont’d)</h1><p class="lead">Reading the pressure sensor at 48Hz (tested only on TM7711):</p><div class="code-panel"><div class="code-toolbar"><span>C++ / Arduino</span><div><a href="assets/slide-5-snippet.txt" download>Download code</a><button class="copy" data-code="code-5">Copy code</button></div></div><pre tabindex="0"><code id="code-5">// ---- Pins ----
 const uint8_t PIN_SCK = 2;    // sensor SCK
 const uint8_t PIN_OUT = 3;    // sensor OUT (data)
 const uint8_t PIN_IN1 = 9;    // pump PWM (Timer1)
@@ -55,4 +55,140 @@ void setFanPWM(uint8_t percent) {
 <a class="lab-link" href="https://auralius.github.io/Two_Tank_Control_Lab/" target="_blank" rel="noopener noreferrer"><span class="lab-number">03</span><span><strong>Two-Tank Control Lab</strong><span class="lab-description">Liquid-level control and interacting dynamics.</span></span><span class="lab-arrow" aria-hidden="true">↗</span></a>
 <a class="lab-link" href="https://auralius.github.io/Ventilator_Control_Lab/" target="_blank" rel="noopener noreferrer"><span class="lab-number">04</span><span><strong>Ventilator Control Lab</strong><span class="lab-description">Explore simulated volume control and pressure constraints.</span></span><span class="lab-arrow" aria-hidden="true">↗</span></a>
 <a class="lab-link" href="https://auralius.github.io/Filter_Lab/" target="_blank" rel="noopener noreferrer"><span class="lab-number">05</span><span><strong>Filter Lab</strong><span class="lab-description">Explore measurement noise and digital filtering for feedback control.</span></span><span class="lab-arrow" aria-hidden="true">↗</span></a>
-</div><div class="lab-challenge"><strong>Your challenge:</strong> Compare P, PI, PD and PID where appropriate. Observe overshoot, settling time, steady-state error and disturbance rejection. Explain why the responses change.</div><p class="lab-motto">If you can derive it, you can code it. If you can code it, you can test it.</p><p class="small muted">Each laboratory opens in a new tab.</p></div></section></main><footer><button id="prev" aria-label="Previous slide">← <span>Previous</span></button><div class="nav-mid"><select id="jump" aria-label="Go to slide"><option value="1">01 · Sistem Kontrol Dasar</option><option value="2">02 · Our motto</option><option value="3">03 · Thermal System</option><option value="4">04 · Pressure System</option><option value="5">05 · Pressure System — code</option><option value="6">06 · DC-Motor System</option><option value="7">07 · Processor Fan</option><option value="8">08 · Processor Fan — code</option><option value="9">09 · Virtual laboratories</option></select><span id="count" aria-live="polite"></span></div><button id="next" aria-label="Next slide"><span>Next</span> →</button><div id="progress"></div></footer><dialog id="lightbox"><button id="close-image" aria-label="Close enlarged image">×</button><img id="large-image" alt=""><p id="image-caption"></p></dialog><noscript><style>footer,.header-actions,.primary{display:none}main{overflow:visible}.slide{display:block!important}</style></noscript></body></html>
+</div><div class="lab-challenge"><strong>Your challenge:</strong> Compare P, PI, PD and PID where appropriate. Observe overshoot, settling time, steady-state error and disturbance rejection. Explain why the responses change.</div><p class="lab-motto">If you can derive it, you can code it. If you can code it, you can test it.</p><p class="small muted">Each laboratory opens in a new tab.</p></div></section>
+<section class="slide tuning-overview" id="slide-10" aria-labelledby="title-10">
+  <div class="slide-inner">
+    <h1 id="title-10">Two ways to tune PI and PID</h1>
+    <p class="lead">You enter the setpoint step \(\Delta r\), the identified plant \((K,\tau)\), the control period \(T_s\), the test duration, and the actuator bounds.</p>
+    <p class="tuning-setup">Both methods simulate the same step, \(r[k]=\Delta r\), from equilibrium. Each tuner chooses the gains \(\mathbf{K}=(K_p,K_i,K_d)\), with \(K_d=0\) for PI. Over \(N\) control ticks, \(y[k]\) is the simulated output and \(u[k]\) is the applied command.</p>
+
+    <div class="tuning-methods">
+      <article class="tuning-method tracking-method">
+        <h2>Offline optimization</h2>
+        <p class="tuning-method-result">Shown as <strong>Optimized PI</strong> or <strong>Optimized PID</strong> in the lab.</p>
+
+        <h3>Target</h3>
+        <p>Reach the user’s constant setpoint \(r[k]\) quickly and keep tracking it.</p>
+
+        <h3>Objective</h3>
+        <p>Minimize the average absolute tracking error plus a weighted penalty on changes in the applied command.</p>
+        <div class="tuning-equation" tabindex="0">
+          \[
+          J_{\mathrm{track}} = \frac{1}{N}\sum_{k=0}^{N-1}
+          \left[
+          \frac{|r[k]-y[k]|}{|\Delta r|}
+          + w_{\Delta u}\left(\frac{\Delta u[k]}{U_{\mathrm{scale}}}\right)^2
+          \right].
+          \]
+        </div>
+        <p>\(\Delta u[k]=u[k]-u[k-1]\), with \(u[-1]=0\). The command scale is \(U_{\mathrm{scale}}=\max(|u_{\min}|,|u_{\max}|)\). Increasing \(w_{\Delta u}\) penalizes command changes more strongly.</p>
+
+        <h3>Search method</h3>
+        <p><strong>Differential evolution</strong> generates trial gains by combining members of a population within gain bounds. It simulates each trial with actuator clipping and keeps stable candidates that improve the score.</p>
+      </article>
+
+      <article class="tuning-method matching-method">
+        <h2>Sensitivity target matching</h2>
+        <p class="tuning-method-result">Shown as <strong>Target matching</strong> in the lab.</p>
+
+        <h3>Target</h3>
+        <p>Choose a time constant \(\lambda\) for the desired output curve. It reaches \(63.2\%\) of the step at \(t=\lambda\). The PID still receives \(r[k]=\Delta r\).</p>
+
+        <h3>Objective</h3>
+        <p>Minimize the squared distance between the simulated output and that curve.</p>
+        <div class="tuning-equation" tabindex="0">
+          \[
+          \begin{aligned}
+          y_{\mathrm{target}}[k]&=\Delta r\bigl(1-\exp(-kT_s/\lambda)\bigr),\\
+          J_{\mathrm{match}}&=\frac{1}{2N}\sum_{k=1}^{N}
+          \left(\frac{y[k]-y_{\mathrm{target}}[k]}{|\Delta r|}\right)^2.
+          \end{aligned}
+          \]
+        </div>
+
+        <h3>Search method</h3>
+        <p><strong>Gradient descent</strong> differentiates the sampled simulation to find how the output changes with each gain. The tuner takes a step along the negative gradient in scaled gain coordinates and reduces the step size until the trial is stable and the loss decreases.</p>
+        <div class="tuning-equation" tabindex="0">
+          \[
+          \begin{aligned}
+          S[k] &= \frac{\partial y[k]}{\partial \mathbf{K}},\\
+          \nabla_{\mathbf{K}} J_{\mathrm{match}} &=
+          \frac{1}{N |\Delta r|^2}\sum_{k=1}^N
+          (y[k]-y_{\mathrm{target}}[k])\,S[k].
+          \end{aligned}
+          \]
+        </div>
+      </article>
+    </div>
+
+    <details class="tuning-simulation">
+      <summary>Sampled PID and plant equations</summary>
+      <p>The lab starts at equilibrium with \(y[0]=I[-1]=e[-1]=0\). The PID updates the integral before computing the command. The plant holds the applied command for one control period.</p>
+      <div class="tuning-equation" tabindex="0">
+        \[
+        \begin{aligned}
+        e[k] &= r[k]-y[k],\\
+        I[k] &= I[k-1]+T_s e[k],\\
+        v[k] &= K_p e[k]+K_i I[k]+K_d\frac{e[k]-e[k-1]}{T_s},\\
+        u[k] &= \operatorname{clip}(v[k],u_{\min},u_{\max}),\\
+        y[k+1] &= a y[k]+b u[k],\\
+        a &= \exp(-T_s/\tau),\quad b=K(1-a).
+        \end{aligned}
+        \]
+      </div>
+    </details>
+    <p class="tuning-study">Compare settling time and actuator clipping on the same test. Then reduce \(\lambda\) to see where the actuator limits prevent the output from following the target curve.</p>
+    <button class="primary" type="button" data-go="11">Open the tuning lab →</button>
+  </div>
+</section>
+<section class="slide tuning-slide" id="slide-11" aria-labelledby="title-11">
+  <div class="slide-inner">
+    <h1 id="title-11">First-order tuning lab</h1>
+    <p class="lead">Enter the setpoint step and compare the gains from both methods on the same sampled plant.</p>
+    <div class="tuning-layout">
+      <form id="tuning-form" class="tuning-form">
+        <fieldset id="tuning-settings">
+          <legend>Plant and test settings</legend>
+          <div class="tuning-fields">
+            <label>Plant gain K<input name="gain" type="number" step="any" value="2" required></label>
+            <label>Plant time constant τ (s)<input name="tau" type="number" step="any" value="0.10" required></label>
+            <label>Control period (ms)<input name="dt" type="number" step="any" value="1" required></label>
+            <label>Setpoint step<input name="step" type="number" step="any" value="1" required></label>
+            <label>Lower command bound<input name="lower" type="number" step="any" value="-1" required></label>
+            <label>Upper command bound<input name="upper" type="number" step="any" value="1" required></label>
+            <label>Target time constant λ (s)<input name="lambda" type="number" step="any" value="0.10" required></label>
+            <label>Command move weight<input name="weight" type="number" step="any" min="0" value="0.5" required></label>
+            <label>Test duration (s)<input name="duration" type="number" step="any" value="0.8" required></label>
+            <label><span id="tuning-controller-label">Controller</span><select name="controller" aria-labelledby="tuning-controller-label"><option>PI</option><option>PID</option></select></label>
+          </div>
+          <p class="small muted">λ applies to target matching. Command move weight applies to offline optimization.</p>
+          <button type="submit" class="primary">Run both tuners</button>
+        </fieldset>
+        <p id="tuning-status" class="tuning-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="tuning-results" id="tuning-results">
+        <div class="tuning-legend" aria-label="Plot legend">
+          <span><i class="tracking-key"></i> <span id="tuning-tracking-label">Optimized PI</span></span>
+          <span><i class="matching-key"></i> Target matching</span>
+          <span><i class="reference-key"></i> Setpoint</span>
+          <span><i class="target-key"></i> Target curve</span>
+        </div>
+        <div class="tuning-plot">
+          <h2>Output</h2>
+          <p id="tuning-target-summary" class="tuning-target-summary small muted"></p>
+          <canvas id="tuning-output" role="img" aria-label="Output curves compared with the setpoint and exponential target" aria-describedby="tuning-target-summary"></canvas>
+        </div>
+        <div class="tuning-plot"><h2>Applied command</h2><canvas id="tuning-command" role="img" aria-label="Applied command for both tuners, with actuator bounds"></canvas></div>
+        <div class="tuning-table-wrap">
+          <table>
+            <caption>Simulation results</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">K<sub>p</sub></th><th scope="col">K<sub>i</sub></th><th scope="col">K<sub>d</sub></th><th scope="col">2% settling</th><th scope="col">Time clipped</th></tr></thead>
+            <tbody id="tuning-metrics"></tbody>
+          </table>
+        </div>
+        <p class="small muted">The shaded band on the output plot is ±2% of the step. The dashed lines on the command plot are the actuator bounds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main><footer><button id="prev" aria-label="Previous slide">← <span>Previous</span></button><div class="nav-mid"><select id="jump" aria-label="Go to slide"><option value="1">01 · Sistem Kontrol Dasar</option><option value="2">02 · Our motto</option><option value="3">03 · Thermal System</option><option value="4">04 · Pressure System</option><option value="5">05 · Pressure System — code</option><option value="6">06 · DC-Motor System</option><option value="7">07 · Processor Fan</option><option value="8">08 · Processor Fan — code</option><option value="9">09 · Virtual laboratories</option><option value="10">10 · PI and PID tuning methods</option><option value="11">11 · First-order tuning lab</option></select><span id="count" aria-live="polite"></span></div><button id="next" aria-label="Next slide"><span>Next</span> →</button><div id="progress"></div></footer><dialog id="lightbox"><button id="close-image" aria-label="Close enlarged image">×</button><img id="large-image" alt=""><p id="image-caption"></p></dialog><noscript><style>footer,.header-actions,.primary{display:none}main{overflow:visible}.slide{display:block!important}</style></noscript></body></html>

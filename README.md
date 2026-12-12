@@ -1,10 +1,10 @@
 # Sistem Kontrol Dasar (AEK3CAB3)
 
-Static HTML conversion of the eight-slide Google Slides export `Tugas Besar AEK3CAB3.pptx`. No npm, CDN, or external libraries. Images are extracted from the PowerPoint with its original picture cropping. Layout adapted for the web; original code is retained, with separately labelled safety/wiring notes added. Version 2 adds a ninth slide linking to five Barefoot virtual labs for PID practice and removes the original heater-casing instruction from slide 3. Source code snippets are partial examples, not complete Arduino sketches. The original nominal 40 Hz and observed 48 Hz TM7711 statements are retained as written, not independently verified.
+Static HTML conversion of the eight-slide Google Slides export `Tugas Besar AEK3CAB3.pptx`. The site needs no build step or CDN. Images are extracted from the PowerPoint with its original picture cropping. Layout adapted for the web; original code is retained, with separately labelled safety/wiring notes added. Version 2 adds a ninth slide linking to five Barefoot virtual labs for PID practice and removes the original heater-casing instruction from slide 3. Source code snippets are partial examples, not complete Arduino sketches. The original nominal 40 Hz and observed 48 Hz TM7711 statements are retained as written, not independently verified.
 
 ## Publish on GitHub Pages
 
-1. Extract the ZIP. Upload the **contents** of the `Barefoot_AEK3CAB3_Web` folder (including `index.html`, `styles.css`, `app.js`, `assets/` and `.nojekyll`) to the repository root.
+1. Extract the ZIP. Copy the **contents** of `AEK3CAB3-ghpage` to the root of the branch that GitHub Pages serves. Keep both tuning scripts and `vendor/` beside `index.html`.
 2. In GitHub: Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save.
 3. Open `https://YOUR_USERNAME.github.io/YOUR_REPOSITORY/` once Pages is deployed.
 
@@ -23,6 +23,10 @@ Open http://localhost:8000. Run the command from the folder containing `index.ht
 - All slides switches to a scrollable handout; Fullscreen uses browser fullscreen when supported.
 - Click any image to enlarge. Code has copy and download controls. Print displays all slides.
 - On small screens, scroll vertically for dense slides.
+
+## Tuning appendix
+
+Slides 10 and 11 compare differential evolution for setpoint tracking and gradient descent for sensitivity-based target matching. Slide 10 renders its equations with the bundled MathJax 3.2.2 CommonHTML distribution. Its Apache 2.0 license is in `vendor/mathjax/LICENSE`. The lab runs on the first-order model in the browser and plots the output and applied command for both methods. Open `#slide-11` to go straight to the lab.
 
 ## Editing
 
