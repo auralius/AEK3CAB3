@@ -14,9 +14,10 @@
   const suggestionText = document.getElementById('tuning-lambda-suggestion');
   const suggestionHelp = suggestionText.textContent;
   const tuning = globalThis.FirstOrderTuning;
-  const methods = [
-    { color: '#a64e15', search: tuning.searchTracking },
-    { color: '#087c79', search: tuning.matchResponse },
+  const methodStyles = [
+    { color: '#a64e15' },
+    { color: '#087c79' },
+    { color: '#3054a0', dash: [6, 4] },
   ];
   let displayed = null;
   let suggestion = null;
@@ -54,7 +55,7 @@
   }
 
   function updateResults(model, runs) {
-    const names = ['Optimized ' + model.controller, 'Target matching'];
+    const names = ['Optimized ' + model.controller, 'Target matching', 'Lambda PI'];
     trackingLabel.textContent = names[0];
     const settlingTicks = Math.ceil(-Math.log(0.02) * model.lambda / model.dt);
     targetSummary.textContent = 'Target λ = ' + number(model.lambda) + ' s (λ/τ = '
@@ -186,12 +187,13 @@
   function redraw() {
     if (!displayed) return;
     const { model, runs } = displayed;
-    const paths = signal => runs.map((run, i) => ({ samples: run[signal], color: methods[i].color }));
+    const paths = signal => runs.map((run, i) => ({ samples: run[signal], ...methodStyles[i] }));
     const step = new Float64Array(model.ticks + 1).fill(model.step);
     const bandHalfWidth = 0.02 * Math.abs(model.step);
-    plot(outputPlot, model, [...paths('output'),
+    plot(outputPlot, model, [
       { samples: step, color: '#4c626a', dash: [5, 4] },
       { samples: model.target, color: '#665098', dash: [3, 5] },
+      ...paths('output'),
     ], {
       band: [model.step - bandHalfWidth, model.step + bandHalfWidth],
       marker: { time: model.lambda, value: -model.step * Math.expm1(-1), color: '#665098' },
@@ -200,7 +202,7 @@
       { guides: [model.lower, model.upper], stepped: true, timeLabel: true });
   }
 
-  async function runBoth() {
+  async function runComparison() {
     suggestButton.disabled = true;
     clearSuggestion();
     try {
@@ -208,14 +210,10 @@
       settings.disabled = true;
       status.classList.remove('error');
       status.textContent = 'Optimizing the ' + model.controller + ' gains…';
-      const tracking = await runCooperatively(methods[0].search(model));
+      const tracking = await runCooperatively(tuning.searchTracking(model));
       status.textContent = 'Matching the target response…';
-      const matching = await runCooperatively(methods[1].search(model));
-      const runs = [tracking, matching];
-      if (runs.some(run => !Number.isFinite(run.tracking) || !Number.isFinite(run.matching))) {
-        throw new Error('The simulation overflowed. Check the plant units and input settings.');
-      }
-      displayResults(model, runs);
+      const matching = await runCooperatively(tuning.matchResponse(model));
+      displayResults(model, tracking, matching);
       suggestButton.disabled = false;
       status.textContent = 'Compared over ' + number(model.ticks * model.dt) + ' s at '
         + number(model.dt * 1000) + ' ms per tick.';
@@ -227,7 +225,12 @@
     }
   }
 
-  function displayResults(model, runs) {
+  function displayResults(model, tracking, matching) {
+    const runs = [tracking, matching, tuning.runLambdaPi(model)];
+    if (runs.some(run => !run.gains.every(Number.isFinite)
+        || !Number.isFinite(run.tracking) || !Number.isFinite(run.matching))) {
+      throw new Error('The simulation overflowed. Check the plant units and input settings.');
+    }
     displayed = { model, runs };
     updateResults(model, runs);
     redraw();
@@ -271,8 +274,13 @@
   applyButton.addEventListener('click', () => {
     if (!suggestion || settings.disabled) return;
     const { model, run, gap } = suggestion;
+    try {
+      displayResults(model, displayed.runs[0], run);
+    } catch (error) {
+      suggestionText.textContent = error.message;
+      return;
+    }
     form.elements.namedItem('lambda').value = model.lambda;
-    displayResults(model, [displayed.runs[0], run]);
     clearSuggestion();
     suggestionText.textContent = 'Applied λ = ' + model.lambda + ' s. Output RMS gap is '
       + gapPercent(gap) + ' of the step.';
@@ -281,17 +289,17 @@
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!settings.disabled) void runBoth();
+    if (!settings.disabled) void runComparison();
   });
   form.addEventListener('input', () => {
     if (!displayed) return;
     suggestButton.disabled = true;
     clearSuggestion();
     status.classList.remove('error');
-    status.textContent = 'Settings changed. Run both tuners to update the results.';
+    status.textContent = 'Settings changed. Run the comparison to update the results.';
   });
   const resize = new ResizeObserver(redraw);
   resize.observe(outputPlot);
   resize.observe(commandPlot);
-  void runBoth();
+  void runComparison();
 })();

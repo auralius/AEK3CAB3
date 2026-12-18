@@ -4,7 +4,7 @@ Static HTML conversion of the eight-slide Google Slides export `Tugas Besar AEK3
 
 ## Publish on GitHub Pages
 
-1. Extract the ZIP. Copy the **contents** of `AEK3CAB3-ghpage` to the root of the branch that GitHub Pages serves. Keep both tuning scripts and `vendor/` beside `index.html`.
+1. Extract the ZIP. Copy the **contents** of `AEK3CAB3` to the root of the branch that GitHub Pages serves. Keep both tuning scripts and `vendor/` beside `index.html`.
 2. In GitHub: Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save.
 3. Open `https://YOUR_USERNAME.github.io/YOUR_REPOSITORY/` once Pages is deployed.
 
@@ -26,9 +26,9 @@ Open http://localhost:8000. Run the command from the folder containing `index.ht
 
 ## Tuning appendix
 
-Slides 10 and 11 compare differential evolution for setpoint tracking and gradient descent for sensitivity-based target matching. Slide 10 renders its equations with the bundled MathJax 3.2.2 CommonHTML distribution. Its Apache 2.0 license is in `vendor/mathjax/LICENSE`. The lab runs on the first-order model in the browser and plots the output and applied command for both methods. Open `#slide-11` to go straight to the lab.
+Slide 10 uses three measured motor PWM sweeps to check local linearity and validate a first-order model. Slides 11 and 12 compare analytical Lambda PI, differential evolution for setpoint tracking, and gradient descent for sensitivity-based target matching. The tuning methods slide renders its equations with the bundled MathJax 3.2.2 CommonHTML distribution. Its Apache 2.0 license is in `vendor/mathjax/LICENSE`. The lab runs on the first-order model in the browser and plots the output and applied command for all three methods. Open `#slide-linearity` for the linearity check, `#slide-10` for tuning methods, or `#slide-11` for the lab. The original tuning links still work.
 
-Click **Suggest λ** to compare the simulated target-matching output against the optimized PI or PID output for the current test. The lab checks a range of λ values, including the current one, and reports the smallest tested output RMS gap as a percentage of the setpoint step. **Use suggested λ** updates the comparison with that run.
+Click **Suggest λ** to compare the simulated target-matching output against the optimized PI or PID output for the current test. The lab checks a range of λ values, including the current one, and reports the smallest tested output RMS gap as a percentage of the setpoint step. **Use suggested λ** updates the target-matching and Lambda PI simulations.
 
 ## Editing
 

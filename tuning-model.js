@@ -1,6 +1,6 @@
 'use strict';
 
-// Shared zero-order-hold plant and firmware PID for both browser tuners.
+// Shared zero-order-hold plant and firmware PID for all three tuning methods.
 (() => {
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -41,6 +41,10 @@
   function lambdaPiGains({ a, b, dt, tau }, lambda) {
     const g = -Math.expm1(-dt / lambda) / b;
     return [a * g, -Math.expm1(-dt / tau) * g / dt, 0];
+  }
+
+  function runLambdaPi(model) {
+    return simulate(model, lambdaPiGains(model, model.lambda), { trace: true });
   }
 
   // Schur recursion for a real polynomial. Remove the unused integral for PD/P.
@@ -246,5 +250,5 @@
     return { ...best, currentGap };
   }
 
-  globalThis.FirstOrderTuning = { setup, isStable, simulate, searchTracking, matchResponse, suggestLambda };
+  globalThis.FirstOrderTuning = { setup, isStable, simulate, runLambdaPi, searchTracking, matchResponse, suggestLambda };
 })();
