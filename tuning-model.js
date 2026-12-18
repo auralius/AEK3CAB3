@@ -35,9 +35,12 @@
     }
     const target = Float64Array.from({ length: ticks + 1 },
       (_, k) => -step * Math.expm1(-k * dt / lambda));
+    return { ...config, a, b, ticks, target, scales, bounds };
+  }
+
+  function lambdaPiGains({ a, b, dt, tau }, lambda) {
     const g = -Math.expm1(-dt / lambda) / b;
-    const lambdaPI = [a * g, fraction * g / dt, 0];
-    return { ...config, a, b, ticks, target, scales, bounds, lambdaPI };
+    return [a * g, -Math.expm1(-dt / tau) * g / dt, 0];
   }
 
   // Schur recursion for a real polynomial. Remove the unused integral for PD/P.
@@ -126,11 +129,13 @@
 
   // Bounded, seeded differential evolution for tracking plus command movement.
   function* searchTracking(model) {
-    const { bounds, lambdaPI } = model;
+    const { bounds, tau } = model;
     const random = seededRandom();
     const population = Array.from({ length: bounds[2] ? 30 : 20 },
       () => bounds.map(max => random() * max));
-    population[0] = scaledUnits(model, lambdaPI).map((x, j) => clamp(x, 0, bounds[j]));
+    // Give every target comparison the same optimized reference.
+    population[0] = scaledUnits(model, lambdaPiGains(model, tau))
+      .map((x, j) => clamp(x, 0, bounds[j]));
     const score = scaled => {
       const gains = gainUnits(model, scaled);
       return isStable(model, gains) ? simulate(model, gains).tracking : Infinity;
@@ -164,9 +169,11 @@
 
   // Local response matching using the derivatives of the sampled loop.
   function* matchResponse(model) {
-    const { bounds, scales, lambdaPI } = model;
+    const { bounds, scales, lambda } = model;
     let scaled = [0.4, 0.4, 0.001].map((x, j) => clamp(x, 0, bounds[j]));
-    if (!isStable(model, gainUnits(model, scaled))) scaled = scaledUnits(model, lambdaPI);
+    if (!isStable(model, gainUnits(model, scaled))) {
+      scaled = scaledUnits(model, lambdaPiGains(model, lambda));
+    }
     let run = simulate(model, gainUnits(model, scaled), { gradient: true });
     let stepSize = 8;
     for (let iteration = 0; iteration < 250; iteration++) {
@@ -194,5 +201,50 @@
     return simulate(model, gainUnits(model, scaled), { trace: true });
   }
 
-  globalThis.FirstOrderTuning = { setup, isStable, simulate, searchTracking, matchResponse };
+  function outputGap(model, reference, run) {
+    const stepScale = Math.abs(model.step);
+    let squaredError = 0;
+    for (let k = 1; k <= model.ticks; k++) {
+      const error = (run.output[k] - reference.output[k]) / stepScale;
+      squaredError += error * error;
+    }
+    return Math.sqrt(squaredError / model.ticks);
+  }
+
+  function* suggestLambda(model, reference, matching) {
+    const currentGap = outputGap(model, reference, matching);
+    let best = { model, run: matching, gap: currentGap };
+    const tested = new Set([model.lambda]);
+    const lower = model.dt;
+    const upper = Math.min(Number.MAX_VALUE, 2 * Math.max(model.tau, model.ticks * model.dt));
+    const logLower = Math.log(lower);
+    const logStep = (Math.log(upper) - logLower) / 16;
+
+    function* tryLambda(logLambda) {
+      const lambda = clamp(Number(Math.exp(logLambda).toPrecision(6)), lower, upper);
+      if (tested.has(lambda)) return;
+      tested.add(lambda);
+      const candidateModel = setup({ ...model, lambda });
+      const run = yield* matchResponse(candidateModel);
+      const gap = outputGap(candidateModel, reference, run);
+      if (gap < best.gap && Number.isFinite(run.matching) && Number.isFinite(run.tracking)
+          && isStable(candidateModel, run.gains)) {
+        best = { model: candidateModel, run, gap };
+      }
+      yield;
+    }
+
+    // Sample on a logarithmic grid, then refine around the strongest candidate.
+    for (let i = 0; i <= 16; i++) yield* tryLambda(logLower + i * logStep);
+    for (const fraction of [0.5, 0.25, 0.125]) {
+      const center = Math.log(best.model.lambda);
+      if (best.model.lambda < lower || best.model.lambda > upper) break;
+      const offset = fraction * logStep;
+      yield* tryLambda(center - offset);
+      yield* tryLambda(center + offset);
+    }
+    return { ...best, currentGap };
+  }
+
+  globalThis.FirstOrderTuning = { setup, isStable, simulate, searchTracking, matchResponse, suggestLambda };
 })();

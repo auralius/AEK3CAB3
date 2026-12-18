@@ -28,6 +28,8 @@ Open http://localhost:8000. Run the command from the folder containing `index.ht
 
 Slides 10 and 11 compare differential evolution for setpoint tracking and gradient descent for sensitivity-based target matching. Slide 10 renders its equations with the bundled MathJax 3.2.2 CommonHTML distribution. Its Apache 2.0 license is in `vendor/mathjax/LICENSE`. The lab runs on the first-order model in the browser and plots the output and applied command for both methods. Open `#slide-11` to go straight to the lab.
 
+Click **Suggest λ** to compare the simulated target-matching output against the optimized PI or PID output for the current test. The lab checks a range of λ values, including the current one, and reports the smallest tested output RMS gap as a percentage of the setpoint step. **Use suggested λ** updates the comparison with that run.
+
 ## Editing
 
 Edit `index.html` for content, `styles.css` for appearance, `app.js` for navigation. Keep `assets/` beside `index.html`. Before public publishing, confirm that you have permission to redistribute third-party component images included in the original slides.

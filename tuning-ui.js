@@ -9,12 +9,17 @@
   const commandPlot = document.getElementById('tuning-command');
   const targetSummary = document.getElementById('tuning-target-summary');
   const trackingLabel = document.getElementById('tuning-tracking-label');
+  const suggestButton = document.getElementById('tuning-suggest-lambda');
+  const applyButton = document.getElementById('tuning-apply-lambda');
+  const suggestionText = document.getElementById('tuning-lambda-suggestion');
+  const suggestionHelp = suggestionText.textContent;
   const tuning = globalThis.FirstOrderTuning;
   const methods = [
     { color: '#a64e15', search: tuning.searchTracking },
     { color: '#087c79', search: tuning.matchResponse },
   ];
   let displayed = null;
+  let suggestion = null;
   const number = (value, digits = 4) => Number(value.toPrecision(digits)).toString();
 
   function axisTicks(lo, hi, count) {
@@ -196,6 +201,8 @@
   }
 
   async function runBoth() {
+    suggestButton.disabled = true;
+    clearSuggestion();
     try {
       const model = readSettings();
       settings.disabled = true;
@@ -208,9 +215,8 @@
       if (runs.some(run => !Number.isFinite(run.tracking) || !Number.isFinite(run.matching))) {
         throw new Error('The simulation overflowed. Check the plant units and input settings.');
       }
-      displayed = { model, runs };
-      updateResults(model, runs);
-      redraw();
+      displayResults(model, runs);
+      suggestButton.disabled = false;
       status.textContent = 'Compared over ' + number(model.ticks * model.dt) + ' s at '
         + number(model.dt * 1000) + ' ms per tick.';
     } catch (error) {
@@ -221,12 +227,66 @@
     }
   }
 
+  function displayResults(model, runs) {
+    displayed = { model, runs };
+    updateResults(model, runs);
+    redraw();
+  }
+
+  function clearSuggestion() {
+    suggestion = null;
+    suggestionText.textContent = suggestionHelp;
+    applyButton.hidden = true;
+  }
+
+  const gapPercent = gap => number(100 * gap, 3) + '%';
+
+  async function findSuggestedLambda() {
+    const { model, runs: [tracking, matching] } = displayed;
+    clearSuggestion();
+    settings.disabled = true;
+    suggestionText.textContent = 'Comparing candidate λ values…';
+    try {
+      suggestion = await runCooperatively(tuning.suggestLambda(model, tracking, matching));
+      const { model: candidate, gap, currentGap } = suggestion;
+      if (candidate.lambda === model.lambda) {
+        suggestionText.textContent = 'Current λ is the closest tested match. Output RMS gap is '
+          + gapPercent(gap) + ' of the step.';
+      } else {
+        suggestionText.textContent = 'Suggested λ = ' + candidate.lambda + ' s. Output RMS gap falls from '
+          + gapPercent(currentGap) + ' to ' + gapPercent(gap) + ' of the step.';
+        applyButton.hidden = false;
+      }
+    } catch (error) {
+      suggestionText.textContent = error.message;
+    } finally {
+      settings.disabled = false;
+      if (document.activeElement === document.body) suggestButton.focus({ preventScroll: true });
+    }
+  }
+
+  suggestButton.addEventListener('click', () => {
+    if (!settings.disabled && !suggestButton.disabled) void findSuggestedLambda();
+  });
+  applyButton.addEventListener('click', () => {
+    if (!suggestion || settings.disabled) return;
+    const { model, run, gap } = suggestion;
+    form.elements.namedItem('lambda').value = model.lambda;
+    displayResults(model, [displayed.runs[0], run]);
+    clearSuggestion();
+    suggestionText.textContent = 'Applied λ = ' + model.lambda + ' s. Output RMS gap is '
+      + gapPercent(gap) + ' of the step.';
+    suggestButton.focus({ preventScroll: true });
+  });
+
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!settings.disabled) void runBoth();
   });
   form.addEventListener('input', () => {
     if (!displayed) return;
+    suggestButton.disabled = true;
+    clearSuggestion();
     status.classList.remove('error');
     status.textContent = 'Settings changed. Run both tuners to update the results.';
   });
