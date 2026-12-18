@@ -59,7 +59,7 @@ void setFanPWM(uint8_t percent) {
 <section class="slide linearity-slide" id="slide-linearity" aria-labelledby="title-linearity">
   <div class="slide-inner">
     <h1 id="title-linearity">Check linearity before tuning</h1>
-    <p class="lead">Find the operating range where a linear first-order model predicts your hardware well enough for tuning.</p>
+    <p class="lead">These plots use a DC motor with PWM as the input and shaft speed as the output. Apply the same checks to your plant’s input and output to find where a linear first-order model is accurate enough for tuning.</p>
     <figure class="linearity-figure">
       <button class="zoom" type="button" aria-label="Enlarge the motor speed and gain plots"
         data-image="assets/RP2040_Three_Sweeps_Local_Gain.webp"
