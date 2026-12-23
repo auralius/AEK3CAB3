@@ -4,7 +4,16 @@
 .lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:1.15rem 0}.lab-link{display:flex;align-items:center;gap:.8rem;background:white;border:1px solid var(--border);border-radius:8px;padding:clamp(.7rem,1.3vw,1.15rem);text-decoration:none;color:var(--dark);min-width:0}.lab-link:hover{border-color:var(--teal);background:#f8fdfc}.lab-number{font-size:.85rem;font-weight:750;color:var(--teal);align-self:flex-start;padding-top:.15rem}.lab-link strong{display:block;font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.25}.lab-description{display:block;font-size:.9rem;line-height:1.4;margin-top:.3rem;color:#425a63}.lab-arrow{margin-left:auto;color:var(--teal);font-size:1.3rem;align-self:flex-start}.lab-challenge{border-left:4px solid var(--teal);padding:.65rem .85rem;background:#e6f2f0;font-size:.98rem;line-height:1.5}.lab-motto{font-weight:700;color:var(--teal);font-size:clamp(1rem,1.5vw,1.3rem);margin-top:1rem}.inline-detail{grid-template-columns:1fr}.inline-detail figure{max-width:100%}.inline-detail img{height:95px}@media(max-width:700px){.lab-grid{grid-template-columns:1fr}.lab-link{padding:.85rem}.lab-description{font-size:.85rem}}@media print{.lab-link{break-inside:avoid}.lab-grid{grid-template-columns:1fr 1fr}}
 
 /* Model validation */
-.linearity-slide,.tuning-overview,.tuning-slide{scroll-margin-top:70px}
+.modeling-slide,.linearity-slide,.tuning-overview,.tuning-slide{scroll-margin-top:70px}
+.modeling-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}
+.modeling-figure img{height:auto}
+.modeling-figure figcaption{font-size:.86rem;padding:0 .3rem .2rem}
+.modeling-notes{min-width:0;border:1px solid var(--border);border-radius:8px;background:white;padding:clamp(.85rem,2vw,1.35rem)}
+.modeling-notes h2{font-size:1rem;margin:.85rem 0 .22rem}
+.modeling-notes h2:first-child{margin-top:0}
+.modeling-notes p{font-size:.92rem;margin:.25rem 0}
+.modeling-notes mjx-assistive-mml{max-width:100%}
+.modeling-notes .modeling-equation{margin:.35rem 0}
 .linearity-figure{max-width:1080px;margin:.85rem 0}
 .linearity-figure img{height:auto}
 .linearity-figure figcaption{font-size:.86rem;padding:0 .3rem .2rem}
@@ -13,8 +22,8 @@
 .linearity-checks h2{font-size:1rem;margin:0 0 .25rem}
 .linearity-checks h2::before{content:counter(linearity-check) ". ";color:var(--teal)}
 .linearity-checks p{font-size:.88rem;margin:0}
-@media(max-width:760px){.linearity-checks{grid-template-columns:minmax(0,1fr)}}
-@media print{.linearity-figure,.linearity-checks li{break-inside:avoid}}
+@media(max-width:760px){.modeling-layout,.linearity-checks{grid-template-columns:minmax(0,1fr)}}
+@media print{.modeling-figure,.modeling-notes,.linearity-figure,.linearity-checks li{break-inside:avoid}}
 
 /* Tuning appendix */
 .tuning-setup{font-size:.95rem;max-width:108ch}

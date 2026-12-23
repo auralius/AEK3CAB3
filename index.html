@@ -56,6 +56,45 @@ void setFanPWM(uint8_t percent) {
 <a class="lab-link" href="https://auralius.github.io/Ventilator_Control_Lab/" target="_blank" rel="noopener noreferrer"><span class="lab-number">04</span><span><strong>Ventilator Control Lab</strong><span class="lab-description">Explore simulated volume control and pressure constraints.</span></span><span class="lab-arrow" aria-hidden="true">↗</span></a>
 <a class="lab-link" href="https://auralius.github.io/Filter_Lab/" target="_blank" rel="noopener noreferrer"><span class="lab-number">05</span><span><strong>Filter Lab</strong><span class="lab-description">Explore measurement noise and digital filtering for feedback control.</span></span><span class="lab-arrow" aria-hidden="true">↗</span></a>
 </div><div class="lab-challenge"><strong>Your challenge:</strong> Compare P, PI, PD and PID where appropriate. Observe overshoot, settling time, steady-state error and disturbance rejection. Explain why the responses change.</div><p class="lab-motto">If you can derive it, you can code it. If you can code it, you can test it.</p><p class="small muted">Each laboratory opens in a new tab.</p></div></section>
+<section class="slide modeling-slide" id="slide-modeling" aria-labelledby="title-modeling">
+  <div class="slide-inner">
+    <h1 id="title-modeling">Estimate a first-order motor model</h1>
+    <p class="lead">Start from steady motion and record the shaft speed after an open-loop step from \(+60\) to \(+80\) PWM counts. Assume a first-order response over this interval.</p>
+    <div class="modeling-layout">
+      <figure class="modeling-figure">
+        <button class="zoom" type="button" aria-label="Enlarge the motor step and first-order model"
+          data-image="assets/RP2040_First_Order_Motor_Model.webp"
+          data-caption="Run 3. A 60-to-80 PWM step and the first-order speed model estimated from that step.">
+          <img src="assets/RP2040_First_Order_Motor_Model.webp" width="1216" height="744"
+            alt="PWM steps from 60 to 80. Measured shaft speed rises from 196.2 to 325.8 degrees per second, crossing 63.2 percent of the change at about 0.43 seconds. The dashed first-order model follows the measured trace.">
+        </button>
+        <figcaption>Run 3. The initial and final speeds are averages over the last second at each PWM level.</figcaption>
+      </figure>
+      <div class="modeling-notes">
+        <h2>Estimate the gain \(K\)</h2>
+        <p>The speed settles from \(196.2\) to \(325.8\) deg/s after a \(20\)-count PWM increase.</p>
+        <div class="modeling-equation tuning-equation">
+          \[
+          K \approx \frac{325.8-196.2}{80-60} = 6.48
+          \]
+        </div>
+        <p>The gain is in deg/s per PWM count.</p>
+
+        <h2>Read the time constant \(\tau\)</h2>
+        <p>A first-order response reaches \(1-e^{-1}\approx63.2\%\) of its total rise in one time constant. Here the speed reaches \(278.1\) deg/s about \(0.43\) s after the PWM change.</p>
+
+        <h2>Write the local model</h2>
+        <div class="modeling-equation tuning-equation">
+          \[
+          G(s) = \frac{\Delta\Omega(s)}{\Delta U(s)}
+          \approx \frac{6.48}{0.43s+1}.
+          \]
+        </div>
+        <p>\(\Delta U\) and \(\Delta\Omega\) are changes from the initial steady operating point. Check other operating points before reusing this model for tuning.</p>
+      </div>
+    </div>
+  </div>
+</section>
 <section class="slide linearity-slide" id="slide-linearity" aria-labelledby="title-linearity">
   <div class="slide-inner">
     <h1 id="title-linearity">Check linearity before tuning</h1>
@@ -184,7 +223,7 @@ void setFanPWM(uint8_t percent) {
       </div>
     </details>
     <p class="tuning-study">Compare settling time and actuator clipping on the same test. Then reduce \(\lambda\) to see where the actuator limits prevent the output from following the target curve.</p>
-    <button class="primary" type="button" data-go="12">Open the tuning lab →</button>
+    <button class="primary" type="button" data-go="13">Open the tuning lab →</button>
   </div>
 </section>
 <section class="slide tuning-slide" id="slide-11" aria-labelledby="title-11">
@@ -243,4 +282,4 @@ void setFanPWM(uint8_t percent) {
     </div>
   </div>
 </section>
-</main><footer><button id="prev" aria-label="Previous slide">← <span>Previous</span></button><div class="nav-mid"><select id="jump" aria-label="Go to slide"><option value="1">01 · Sistem Kontrol Dasar</option><option value="2">02 · Our motto</option><option value="3">03 · Thermal System</option><option value="4">04 · Pressure System</option><option value="5">05 · Pressure System — code</option><option value="6">06 · DC-Motor System</option><option value="7">07 · Processor Fan</option><option value="8">08 · Processor Fan — code</option><option value="9">09 · Virtual laboratories</option><option value="10">10 · Check linearity</option><option value="11">11 · PI and PID tuning methods</option><option value="12">12 · First-order tuning lab</option></select><span id="count" aria-live="polite"></span></div><button id="next" aria-label="Next slide"><span>Next</span> →</button><div id="progress"></div></footer><dialog id="lightbox"><button id="close-image" aria-label="Close enlarged image">×</button><img id="large-image" alt=""><p id="image-caption"></p></dialog><noscript><style>footer,.header-actions,.primary{display:none}main{overflow:visible}.slide{display:block!important}</style></noscript></body></html>
+</main><footer><button id="prev" aria-label="Previous slide">← <span>Previous</span></button><div class="nav-mid"><select id="jump" aria-label="Go to slide"><option value="1">01 · Sistem Kontrol Dasar</option><option value="2">02 · Our motto</option><option value="3">03 · Thermal System</option><option value="4">04 · Pressure System</option><option value="5">05 · Pressure System — code</option><option value="6">06 · DC-Motor System</option><option value="7">07 · Processor Fan</option><option value="8">08 · Processor Fan — code</option><option value="9">09 · Virtual laboratories</option><option value="10">10 · Estimate a first-order model</option><option value="11">11 · Check linearity</option><option value="12">12 · PI and PID tuning methods</option><option value="13">13 · First-order tuning lab</option></select><span id="count" aria-live="polite"></span></div><button id="next" aria-label="Next slide"><span>Next</span> →</button><div id="progress"></div></footer><dialog id="lightbox"><button id="close-image" aria-label="Close enlarged image">×</button><img id="large-image" alt=""><p id="image-caption"></p></dialog><noscript><style>footer,.header-actions,.primary{display:none}main{overflow:visible}.slide{display:block!important}</style></noscript></body></html>
