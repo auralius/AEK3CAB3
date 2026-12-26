@@ -1,6 +1,6 @@
 # Sistem Kontrol Dasar (AEK3CAB3)
 
-__URL: https://auralius.github.io/AEK3CAB3/__
+__URL: https://ibeslab.github.io/AEK3CAB3/__
 
 ---
 
